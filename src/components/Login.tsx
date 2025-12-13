@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { APP_NAME } from '../constants';
+import { useState, type FC, type FormEvent } from "react";
+import { APP_NAME } from "../constants";
 
 interface LoginProps {
   onLogin: () => void;
@@ -11,28 +11,22 @@ interface StoredUser {
   name: string;
 }
 
-const Login: React.FC<LoginProps> = ({ onLogin }) => {
+const Login: FC<LoginProps> = ({ onLogin }) => {
   const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Clear messages when switching modes
-  useEffect(() => {
-    setError(null);
-    setSuccess(null);
-  }, [isSignUp]);
-
   const getStoredUsers = (): StoredUser[] => {
-    const users = localStorage.getItem('logichain_users');
+    const users = localStorage.getItem("logichain_users");
     return users ? JSON.parse(users) : [];
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -50,25 +44,31 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           return;
         }
 
-        if (users.find(u => u.email === email)) {
-          setError("An account with this email already exists. Please sign in.");
+        if (users.find((u) => u.email === email)) {
+          setError(
+            "An account with this email already exists. Please sign in."
+          );
           setLoading(false);
           return;
         }
 
         const newUser: StoredUser = { email, password, name };
         const updatedUsers = [...users, newUser];
-        localStorage.setItem('logichain_users', JSON.stringify(updatedUsers));
-        
+        localStorage.setItem("logichain_users", JSON.stringify(updatedUsers));
+
         setLoading(false);
         setIsSignUp(false); // Switch to login view
-        setSuccess("Account created successfully! Please sign in with your new credentials.");
+        setSuccess(
+          "Account created successfully! Please sign in with your new credentials."
+        );
         // Reset password fields for security
-        setPassword('');
-        setConfirmPassword('');
+        setPassword("");
+        setConfirmPassword("");
       } else {
         // --- SIGN IN LOGIC ---
-        const validUser = users.find(u => u.email === email && u.password === password);
+        const validUser = users.find(
+          (u) => u.email === email && u.password === password
+        );
 
         if (validUser) {
           setLoading(false);
@@ -76,7 +76,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         } else {
           setLoading(false);
           // Check if email exists but password is wrong, or if user doesn't exist at all
-          const userExists = users.find(u => u.email === email);
+          const userExists = users.find((u) => u.email === email);
           if (userExists) {
             setError("Incorrect password. Please try again.");
           } else {
@@ -89,8 +89,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   const toggleMode = () => {
     setIsSignUp(!isSignUp);
-    setPassword('');
-    setConfirmPassword('');
+    setError(null);
+    setSuccess(null);
+    setPassword("");
+    setConfirmPassword("");
   };
 
   return (
@@ -101,16 +103,24 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             {APP_NAME}
           </h1>
           <p className="text-slate-500">
-            {isSignUp ? "Create your account to get started" : "Sign in to access your supply chain dashboard"}
+            {isSignUp
+              ? "Create your account to get started"
+              : "Sign in to access your supply chain dashboard"}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {isSignUp && (
             <div className="animate-fade-in">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-              <input 
-                type="text" 
+              <label
+                htmlFor="login-full-name"
+                className="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Full Name
+              </label>
+              <input
+                id="login-full-name"
+                type="text"
                 required={isSignUp}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -121,9 +131,15 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-            <input 
-              type="email" 
+            <label
+              htmlFor="login-email"
+              className="block text-sm font-medium text-slate-700 mb-1"
+            >
+              Email Address
+            </label>
+            <input
+              id="login-email"
+              type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -131,11 +147,17 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               placeholder="name@company.com"
             />
           </div>
-          
+
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-            <input 
-              type="password" 
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-slate-700 mb-1"
+            >
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -146,9 +168,15 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
           {isSignUp && (
             <div className="animate-fade-in">
-              <label className="block text-sm font-medium text-slate-700 mb-1">Confirm Password</label>
-              <input 
-                type="password" 
+              <label
+                htmlFor="login-confirm-password"
+                className="block text-sm font-medium text-slate-700 mb-1"
+              >
+                Confirm Password
+              </label>
+              <input
+                id="login-confirm-password"
+                type="password"
                 required={isSignUp}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -170,15 +198,17 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             </div>
           )}
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
             className="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center shadow-lg shadow-blue-500/30"
           >
             {loading ? (
-              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : isSignUp ? (
+              "Sign Up"
             ) : (
-              isSignUp ? 'Sign Up' : 'Sign In'
+              "Sign In"
             )}
           </button>
         </form>
@@ -186,7 +216,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         <div className="text-center mt-4">
           <p className="text-sm text-slate-600">
             {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
-            <button 
+            <button
+              type="button"
               onClick={toggleMode}
               className="text-primary font-bold hover:underline focus:outline-none ml-1"
             >
